@@ -1,4 +1,4 @@
-import { createContext, useState} from 'react'
+import { createContext, useEffect, useState} from 'react'
 import type {ReactNode} from 'react'
 
 interface ThemeContextType {
@@ -10,18 +10,18 @@ interface ThemeProviderProps {
     children: ReactNode
 }
 
-const themeContext = createContext<ThemeContextType | undefined>(undefined)
+export const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export default function ThemeProvider({children}: ThemeProviderProps) {
-    const [theme, setTheme] = useState<string>('light');
+    const [theme, setTheme] = useState<string>('dark');
 
     const toggleTheme = () => {
         setTheme(theme == 'dark'? 'light': 'dark')
     }
 
     return (
-        <themeContext.Provider value={{theme, toggleTheme}}>
+        <ThemeContext.Provider value={{theme, toggleTheme}}>
             {children}
-        </themeContext.Provider>
+        </ThemeContext.Provider>
     );
 }
