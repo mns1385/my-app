@@ -11,6 +11,21 @@ export default function AppTask() {
     const [error, setError] = useState('')
     const [tasksFiltered, setTasksFiltered] = useState<Task[]>([])
 
+    async function loadTask() {
+        try {
+            setLoading(true);
+            setError('');
+                
+            const data = await fetchTasks();
+            setTasks(data);
+        } catch (err: unknown) {
+            const message = err instanceof Error? err.message : 'Failed to load tasks';
+            setError(message);
+        } finally {
+            setLoading(false)
+        }
+    }
+
     useEffect(() => {
         async function loadTask() {
             try {
@@ -57,8 +72,9 @@ export default function AppTask() {
 
                 {/*Right */}
                 <div className='flex items-center justify-center gap-4'>
-                    <button className='flex items-center justify-center p-2 bg-[var(--bg-tertiary)] rounded-md text-[var(--text-primary)] hover: transition-colors'>
-                        <RefreshCw size={20}/>
+                    <button onClick={loadTask} 
+                    className='flex items-center justify-center p-2 bg-[var(--bg-tertiary)] rounded-md text-[var(--text-primary)] hover: transition-colors'>
+                        <RefreshCw size={20} className={loading? 'animate-spin': ''}/>
                     </button>
                     <button className='flex items-center justify-center gap-2 bg-red-500 text-white text-md py-2 px-3 rounded-md hover:bg-red-600 transition-colors'>
                         New
