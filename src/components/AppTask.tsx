@@ -1,13 +1,15 @@
 import { LayoutDashboard, RefreshCw, PlusCircle, LoaderCircle } from 'lucide-react'
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {fetchTasks} from '../service/api'
 import type { Task } from '../service/api';
 import AppCart from './tasks/AppCart';
+import AppFilter from './tasks/AppFilter';
 
 export default function AppTask() {
     const [tasks, setTasks] = useState<Task[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState('')
+    const [tasksFiltered, setTasksFiltered] = useState<Task[]>([])
 
     useEffect(() => {
         async function loadTask() {
@@ -27,6 +29,10 @@ export default function AppTask() {
 
         loadTask()
     }, [tasks])
+
+    const handleFiltered = useCallback((tasks: Task[]) => {
+        setTasksFiltered(tasks);
+    }, [])
 
     return (
         <div className="w-full min-h-screen rounded-xl hover:shadow-md p-4 border mt-4 bg-[var(--bg-secondary)] border-[var(--border-color)] transition-all">
@@ -79,8 +85,8 @@ export default function AppTask() {
             }
 
             {/*Filter & Search */}
-            <div>
-                
+            <div className='w-full mt-4'>
+                <AppFilter tasks={tasks} setTasksFiltered={handleFiltered}/>
             </div>
         </div>
     );
