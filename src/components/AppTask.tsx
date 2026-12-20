@@ -1,8 +1,33 @@
 import { LayoutDashboard, RefreshCw, PlusCircle } from 'lucide-react'
+import { useEffect, useState } from 'react';
+import {fetchTasks} from '../service/api'
+import type { Task } from '../service/api';
 
 export default function AppTask() {
+    const [tasks, setTasks] = useState<Task[]>([])
+    const [loading, setLoading] = useState(true)
+    const [error, setError] = useState('')
+
+    useEffect(() => {
+        async function loadTask() {
+            try {
+                setLoading(true);
+                setError('');
+                
+                const data = await fetchTasks();
+                setTasks(data);
+            } catch (err: any) {
+                setError(err.message || 'Failed to load tasks');
+            } finally {
+                setLoading(false)
+            }
+        }
+
+        loadTask()
+    }, [tasks])
+
     return (
-        <div className="w-full min-h-screen rounded-xl hover:shadow-md p-4 border mt-4 bg-gray-100 border-gray-300">
+        <div className="w-full min-h-screen rounded-xl hover:shadow-md p-4 border mt-4 bg-[var(--bg-secondary)] border-[var(--border-color)]">
 
             {/*Header */}
             <div className="flex items-center justify-between">
@@ -13,10 +38,10 @@ export default function AppTask() {
                         <LayoutDashboard size={30}/>
                     </div>
                     <div>
-                        <h1 className="text-xl font-bold">
+                        <h1 className="text-xl font-bold text-[var(--text-primary)]">
                             Task Managment
                         </h1>
-                        <p className='text-md text-gray-500'>
+                        <p className='text-md text-[var(--text-tertiary)]'>
                             Creating, changing the status of, and deleting tasks
                         </p>
                     </div>
@@ -24,7 +49,7 @@ export default function AppTask() {
 
                 {/*Right */}
                 <div className='flex items-center justify-center gap-4'>
-                    <button className='flex items-center justify-center p-2 bg-gray-400 rounded-md text-white hover:bg-gray-500 transition-colors'>
+                    <button className='flex items-center justify-center p-2 bg-[var(--bg-tertiary)] rounded-md text-[var(--text-primary)] hover: transition-colors'>
                         <RefreshCw size={20}/>
                     </button>
                     <button className='flex items-center justify-center gap-2 bg-red-500 text-white text-md py-2 px-3 rounded-md hover:bg-red-600 transition-colors'>
@@ -36,6 +61,7 @@ export default function AppTask() {
                 </div>
             </div>
 
+            {/*Carts */}
             <div className='flex items-center justify-center gap-3 p-4'>
                 
             </div>

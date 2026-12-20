@@ -1,13 +1,13 @@
 .light {
     --bg-primary: #ffffff;
-    --bg-secondary: #f9fafb;
-    --bg-tertiary: #f3f4f6;
+    --bg-secondary: #eae9e9;
+    --bg-tertiary: #c5c5c5;
   
-    --text-primary: #111827;
-    --text-secondary: #6b7280;
+    --text-primary: #0c101a;
+    --text-secondary: #545965;
     --text-tertiary: #9ca3af;
   
-    --border-color: #e5e7eb;
+    --border-color: #606060;
     --shadow-color: rgba(0, 0, 0, 0.1);
   
     --accent-primary: #3b82f6;
@@ -19,15 +19,15 @@
 }
 
 .dark {
-    --bg-primary: #1a1a1a;
-    --bg-secondary: #2d2d2d;
-    --bg-tertiary: #3d3d3d;
+    --bg-primary: #000000;
+    --bg-secondary: #1c1b1b;
+    --bg-tertiary: #616161;
   
     --text-primary: #f9fafb;
     --text-secondary: #d1d5db;
     --text-tertiary: #9ca3af;
   
-    --border-color: #404040;
+    --border-color: #dadada;
     --shadow-color: rgba(0, 0, 0, 0.3);
   
     --accent-primary: #60a5fa;
@@ -41,5 +41,5 @@
 body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.5s ease, color 0.5s ease;
 }
