@@ -1,7 +1,8 @@
-import { LayoutDashboard, RefreshCw, PlusCircle } from 'lucide-react'
+import { LayoutDashboard, RefreshCw, PlusCircle, LoaderCircle } from 'lucide-react'
 import { useEffect, useState } from 'react';
 import {fetchTasks} from '../service/api'
 import type { Task } from '../service/api';
+import AppCart from './tasks/AppCart';
 
 export default function AppTask() {
     const [tasks, setTasks] = useState<Task[]>([])
@@ -28,7 +29,7 @@ export default function AppTask() {
     }, [tasks])
 
     return (
-        <div className="w-full min-h-screen rounded-xl hover:shadow-md p-4 border mt-4 bg-[var(--bg-secondary)] border-[var(--border-color)]">
+        <div className="w-full min-h-screen rounded-xl hover:shadow-md p-4 border mt-4 bg-[var(--bg-secondary)] border-[var(--border-color)] transition-all">
 
             {/*Header */}
             <div className="flex items-center justify-between">
@@ -63,13 +64,24 @@ export default function AppTask() {
             </div>
 
             {/*Carts */}
-            {loading? 
-            <div className='flex items-center justify-center gap-3 p-4'>
-                
+            {!loading?
+            <div className='grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-2 mt-5'>
+                <AppCart tasks={tasks} status=''/>
+                <AppCart tasks={tasks} status='Completed'/>
+                <AppCart tasks={tasks} status='Pending'/>
+                <AppCart tasks={tasks} status='Progress'/>
+                <AppCart tasks={tasks} status='Percetage'/>
             </div>
             :
-            <div></div>
+            <div className='flex items-center justify-center text-[var(--text-secondary)] p-2 w-full'>
+                <LoaderCircle size={30}/>
+            </div>
             }
+
+            {/*Filter & Search */}
+            <div>
+                
+            </div>
         </div>
     );
 }

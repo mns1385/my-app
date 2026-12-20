@@ -7,7 +7,7 @@ export default function App() {
     const tContext = useContext(ThemeContext)
 
     return (
-        <div className="w-full min-h-screen p-2 md:p-4 lg:p-6 bg-[var(--bg-primary)]">
+        <div className="w-full min-h-screen p-2 md:p-4 lg:p-6 bg-[var(--bg-primary)] transition-all">
             <div className="flex items-center justify-center gap-4 w-max">
                 <h1 className="text-3xl font-bold text-[var(--text-primary)]">
                     Dashboard
