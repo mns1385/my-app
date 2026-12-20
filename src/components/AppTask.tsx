@@ -17,7 +17,7 @@ export default function AppTask() {
                 const data = await fetchTasks();
                 setTasks(data);
             } catch (err: unknown) {
-                const message = err instanceof Error ? err.message : 'Failed to load tasks';
+                const message = err instanceof Error? err.message : 'Failed to load tasks';
                 setError(message);
             } finally {
                 setLoading(false)
