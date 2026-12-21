@@ -4,6 +4,7 @@ import {fetchTasks} from '../service/api'
 import type { Task } from '../service/api';
 import AppCart from './tasks/AppCart';
 import AppFilter from './tasks/AppFilter';
+import AppItems from './tasks/AppItems';
 
 export default function AppTask() {
     const [tasks, setTasks] = useState<Task[]>([])
@@ -43,7 +44,7 @@ export default function AppTask() {
         }
 
         loadTask()
-    }, [tasks])
+    }, [])
 
     const handleFiltered = useCallback((tasks: Task[]) => {
         setTasksFiltered(tasks);
@@ -104,6 +105,19 @@ export default function AppTask() {
             <div className='w-full mt-4'>
                 <AppFilter tasks={tasks} setTasksFiltered={handleFiltered}/>
             </div>
+
+            {/*List Tasks*/}
+            {error == ''? (
+               <>
+                {tasksFiltered.map((task) => (
+                    <AppItems task={task} onChange={loadTask}/>
+                ))}
+               </>
+            ) : (
+                <p className="text-center text-gray-500 py-8">
+                    {error}
+                </p>
+            )}
         </div>
     );
 }

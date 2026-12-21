@@ -3,17 +3,17 @@ export interface Task {
     title: string;
     description: string;
     priority: "Low" | "Medium" | "High";
-    status: "Pending" | "In Progress" | "Completed";
+    status: "Pending" | "Progress" | "Completed";
     dueDate: string;
     creationDate: string;
 }
 
 export interface actions {
-    type: 'Set' | 'Get' | 'Add' | 'Update' | 'Delete',
-    payLoad: Task
+    type: 'Edit' | 'Delete' | 'setStatus',
+    payLoad: string
 }
 
-const dataBase = import.meta.env.DATA_BASE_URL
+const dataBase = import.meta.env.VITE_API_URL
 
 export async function fetchTasks(): Promise<Task[]>{
     const responce = await fetch(dataBase, {method: 'GET'});
