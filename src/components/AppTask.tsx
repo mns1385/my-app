@@ -66,7 +66,7 @@ export default function AppTask() {
                 return tasks.filter(task => task.id !== action.payload);
 
             case 'onToggleStatus':
-                tasks.map(task => {
+                return tasks.map(task => {
                     if (task.id !== action.payload) return task;
                     const nextStatus: Record<string, string> = {
                         'Pending': 'Progress',
@@ -76,7 +76,6 @@ export default function AppTask() {
                 
                     return { ...task, status: nextStatus[task.status] };
                 });
-                break;
 
             case 'setTasks':
                 return action.payload;
@@ -216,9 +215,9 @@ export default function AppTask() {
                     loadingToggleStatus={loadingToggleStatus}
                     loadingEdit={loadingEdit}
                     loadingDelete={loadingDelete}
-                    onToggleStatus={() => handlerToggleStatus}
-                    onEdit={() => handlerEditTask}
-                    onDelete={() => handlerDeleteTask}/>
+                    onToggleStatus={(id) => handlerToggleStatus(id)}
+                    onEdit={(id, task) => handlerEditTask(id, task)}
+                    onDelete={(id) => handlerDeleteTask(id)}/>
                 ))}
                </>
             ) : (

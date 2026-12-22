@@ -3,14 +3,13 @@ import { CheckCircle2, Clock, Circle, Loader2, Edit2, Trash2, Calendar, ListStar
 import type { Task } from '../../service/api';
 
 interface AppItemProps {
-  task: Task;
-  loadingToggleStatus: boolean;
-  loadingEdit: boolean;
-  loadingDelete: boolean;
-  error: '';
-  onEdit: (id: string, task: Task) => void;
-  onDelete: (id: string) => void;
-  onToggleStatus: (id: string) => void;
+    task: Task;
+    loadingToggleStatus: boolean;
+    loadingEdit: boolean;
+    loadingDelete: boolean;
+    onEdit: (id: string, task: Task) => void;
+    onDelete: (id: string) => void;
+    onToggleStatus: (id: string) => void;
 }
 
 const statusTask = {
@@ -117,11 +116,7 @@ function AppItems({ task, loadingToggleStatus, loadingEdit, loadingDelete, onEdi
     
                 <button disabled={loadingEdit}
                 className="flex items-center justify-center p-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-blue-500/10 hover:text-blue-500 text-[var(--text-primary)] transition-colors">
-                    {loadingEdit? (
-                        <Loader2 size={16}/>
-                    ): (
-                        <Edit2 size={16}/>
-                    )}
+                    <Edit2 size={16}/>
                 </button>
 
                 <button onClick={() => setShowConfirm(true)}
@@ -143,10 +138,10 @@ function AppItems({ task, loadingToggleStatus, loadingEdit, loadingDelete, onEdi
                             className="flex-1 py-2 px-3 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors text-sm">
                                 Cancel
                             </button>
-                            <button disabled={loadingDelete} onClick={() => onDelete(task.id)}
+                            <button disabled={loadingDelete} onClick={() => {onDelete(task.id); if (!loadingDelete) setShowConfirm(false)}}
                             className="flex-1 py-2 px-3 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors text-sm">
                                 {loadingDelete? (
-                                    <Loader2 size={16}/>
+                                    <Loader2 size={16} className='animate-spin'/>
                                 ): (
                                     <span>Delete</span>
                                 )}

@@ -1,22 +1,4 @@
 {
-    "tasks": [
-        {
-      "id": "1",
-      "title": "یادگیری React",
-      "description": "ساخت Task Management Dashboard",
-      "priority": "High",
-      "status": "Progress",
-      "dueDate": "2026-12-25",
-      "creationDate": "2026-12-20"
-    },
-    {
-      "id": "2",
-      "title": "پیاده‌سازی Dark Mode",
-      "description": "با استفاده از Context API",
-      "priority": "Medium",
-      "status": "Pending",
-      "dueDate": "2026-12-22",
-      "creationDate": "2026-12-20"
-    }
-    ]
+  "tasks": [],
+  "$schema": "./node_modules/json-server/schema.json"
 }
