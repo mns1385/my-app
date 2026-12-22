@@ -1,16 +1,20 @@
 import { LayoutDashboard, RefreshCw, PlusCircle, LoaderCircle } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react';
-import {fetchTasks} from '../service/api'
-import type { Task } from '../service/api';
+import { useCallback, useEffect, useReducer, useState } from 'react';
+import {deleteTask, fetchTasks, updateTask} from '../service/api'
+import type { Task, actions } from '../service/api';
 import AppCart from './tasks/AppCart';
 import AppFilter from './tasks/AppFilter';
 import AppItems from './tasks/AppItems';
 
 export default function AppTask() {
-    const [tasks, setTasks] = useState<Task[]>([])
-    const [loading, setLoading] = useState(true)
-    const [error, setError] = useState('')
-    const [tasksFiltered, setTasksFiltered] = useState<Task[]>([])
+    const [tasks, pathTasks] = useReducer(reducerTasks, []);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [tasksFiltered, setTasksFiltered] = useState<Task[]>([]);
+    const [loadingToggleStatus, setLoadingToggleStatus] = useState(false);
+    const [loadingEdit, setLoadingEdit] = useState(false);
+    const [loadingDelete, setLoadingDelete] = useState(false);
+    const [notife, setNotife] = useState('');
 
     async function loadTask() {
         try {
@@ -18,7 +22,7 @@ export default function AppTask() {
             setError('');
                 
             const data = await fetchTasks();
-            setTasks(data);
+            pathTasks({type: 'setTasks', payload: data})
         } catch (err: unknown) {
             const message = err instanceof Error? err.message : 'Failed to load tasks';
             setError(message);
@@ -34,7 +38,7 @@ export default function AppTask() {
                 setError('');
                 
                 const data = await fetchTasks();
-                setTasks(data);
+                pathTasks({type: 'setTasks', payload: data})
             } catch (err: unknown) {
                 const message = err instanceof Error? err.message : 'Failed to load tasks';
                 setError(message);
@@ -49,6 +53,104 @@ export default function AppTask() {
     const handleFiltered = useCallback((tasks: Task[]) => {
         setTasksFiltered(tasks);
     }, [])
+
+    function reducerTasks(tasks: Task[], action: actions) {
+        switch (action.type) {
+            case 'addTask':
+                return [...tasks, action.payload];
+
+            case 'onEdit':
+                return tasks.map(task => task.id === action.payload.id ? action.payload : task);
+
+            case 'onDelete':
+                return tasks.filter(task => task.id !== action.payload);
+
+            case 'onToggleStatus':
+                tasks.map(task => {
+                    if (task.id !== action.payload) return task;
+                    const nextStatus: Record<string, string> = {
+                        'Pending': 'Progress',
+                        'Progress': 'Completed',
+                        'Completed': 'Pending',
+                    }
+                
+                    return { ...task, status: nextStatus[task.status] };
+                });
+                break;
+
+            case 'setTasks':
+                return action.payload;
+
+            default:
+                return tasks;
+        }
+    }
+
+    async function handlerEditTask(id: string, task: Task) {
+        try {
+            setLoadingEdit(true)
+
+            const response = await updateTask(id, task)
+            if (response) {
+                pathTasks({type: 'onEdit', payload: task})
+                setNotife(`The task with ID ${task.id} is updated`)
+            }
+
+        } catch (err: unknown) {
+            const message = err instanceof Error? err.message : 'Failed to edit task!';
+            setNotife(message)
+
+        } finally {
+            setLoadingEdit(false)
+            setTimeout(() => {
+                setNotife('')
+            }, 3000);
+        }
+    }
+
+    async function handlerDeleteTask(id: string) {
+        try {
+            setLoadingDelete(true)
+
+            await deleteTask(id);
+            pathTasks({type: 'onDelete', payload: id})
+            setNotife(`The task with ID ${id} is deleted`)
+        } catch (err: unknown) {
+            const message = err instanceof Error? err.message : 'Failed to edit task!';
+            setNotife(message)
+        } finally {
+            setLoading(false)
+            setTimeout(() => {
+                setNotife('')
+            }, 3000)
+        }
+    }
+
+    async function handlerToggleStatus(id: string) {
+        try {
+            setLoadingToggleStatus(true)
+
+            const task = tasks.find(t => t.id === id)
+            if (task) {
+                const nextStatus = task.status === 'Completed' ? 'Pending' : 
+                task.status === 'Pending' ? 'Progress' : 'Completed';
+                const response = await updateTask(id, { ...task, status: nextStatus });
+
+                if (response) {
+                    pathTasks({type: 'onToggleStatus', payload: id})
+                    setNotife(`The task with ID ${id} is toggle status to ${nextStatus}`)
+                }
+            }
+        } catch (err: unknown) {
+            const message = err instanceof Error? err.message : 'Failed to edit task!';
+            setNotife(message)
+        } finally {
+            setLoadingToggleStatus(false)
+            setTimeout(() => {
+                setNotife('')
+            }, 3000)
+        }
+    }
 
     return (
         <div className="w-full min-h-screen rounded-xl hover:shadow-md p-4 border mt-4 bg-[var(--bg-secondary)] border-[var(--border-color)] transition-all">
@@ -110,7 +212,13 @@ export default function AppTask() {
             {error == ''? (
                <>
                 {tasksFiltered.map((task) => (
-                    <AppItems task={task} onChange={loadTask}/>
+                    <AppItems task={task}
+                    loadingToggleStatus={loadingToggleStatus}
+                    loadingEdit={loadingEdit}
+                    loadingDelete={loadingDelete}
+                    onToggleStatus={() => handlerToggleStatus}
+                    onEdit={() => handlerEditTask}
+                    onDelete={() => handlerDeleteTask}/>
                 ))}
                </>
             ) : (

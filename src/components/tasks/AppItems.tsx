@@ -1,55 +1,34 @@
-import { memo, useReducer, useState } from 'react';
-import { CheckCircle2, Clock, Circle, Loader2, Edit2, Trash2, Calendar, AlertTriangle, AlertCircle, Info} from 'lucide-react';
-import type { Task, actions } from '../../service/api';
-import {updateTask, deleteTask} from '../../service/api'
+import { memo, useState } from 'react';
+import { CheckCircle2, Clock, Circle, Loader2, Edit2, Trash2, Calendar, ListStart, AlertTriangle, AlertCircle, Info} from 'lucide-react';
+import type { Task } from '../../service/api';
 
 interface AppItemProps {
-    task: Task;
-    onChange: () => void
+  task: Task;
+  loadingToggleStatus: boolean;
+  loadingEdit: boolean;
+  loadingDelete: boolean;
+  error: '';
+  onEdit: (id: string, task: Task) => void;
+  onDelete: (id: string) => void;
+  onToggleStatus: (id: string) => void;
 }
 
-const STATUS_ICONS = {
-  'Pending': Clock,
-  'Progress': Loader2,
-  'Completed': CheckCircle2,
-};
-
-const STATUS_STYLES = {
-  'Pending': 'text-yellow-500 bg-yellow-500/10 border-yellow-500/30',
-  'Progress': 'text-blue-500 bg-blue-500/10 border-blue-500/30',
-  'Completed': 'text-green-500 bg-green-500/10 border-green-500/30',
-};
-
-const PRIORITY_ICONS = {
-  'Low': Info,
-  'Medium': AlertCircle,
-  'High': AlertTriangle,
-};
-
-const PRIORITY_STYLES = {
-  'Low': 'text-gray-500 bg-gray-500/10 border-gray-500/30',
-  'Medium': 'text-orange-500 bg-orange-500/10 border-orange-500/30',
-  'High': 'text-red-500 bg-red-500/10 border-red-500/30',
-};
-
-async function reducerTask (task: Task, action: actions) {
-    const [cpyTask, setCpyTask] = useState<Task>(task)
-
-    switch (action.type) {
-        case 'Delete':
-            await deleteTask(action.payLoad);
-            break;
-        case 'setStatus':
-            setCpyTask({status: action.payLoad});
-            await updateTask({})
-    }
+const statusTask = {
+    'Pending': {icon: Clock, style: 'text-yellow-500 bg-yellow-500/10 border-yellow-500/30'},
+    'Progress': {icon: Loader2, style: 'text-blue-500 bg-blue-500/10 border-blue-500/30'},
+    'Completed': {icon: CheckCircle2, style: 'text-green-500 bg-green-500/10 border-green-500/30'}
 }
 
-function AppItems({ task, onChange }: AppItemProps) {
+const priorityTask = {
+    'Low': {icon: Info, style: 'text-gray-500 bg-gray-500/10 border-gray-500/30'},
+    'Medium': {icon: AlertCircle, style: 'text-orange-500 bg-orange-500/10 border-orange-500/30'},
+    'High': {icon: AlertTriangle, style: 'text-red-500 bg-red-500/10 border-red-500/30'}
+}
+
+function AppItems({ task, loadingToggleStatus, loadingEdit, loadingDelete, onEdit, onDelete, onToggleStatus }: AppItemProps) {
     const [showConfirm, setShowConfirm] = useState(false);
-    const StatusIcon = STATUS_ICONS[task.status];
-    const PriorityIcon = PRIORITY_ICONS[task.priority];
-
+    const StatusIcon = statusTask[task.status].icon;
+    const PriorityIcon = priorityTask[task.priority].icon;
 
     const formatDate = (dateString: string) => {
         const date = new Date(dateString);
@@ -67,19 +46,17 @@ function AppItems({ task, onChange }: AppItemProps) {
         return dueDate < today;
     };
 
-    const [stateTask, pathTask] = useReducer(reducerTask, [task]);
-
     return (
         <div className="bg-[var(--bg-primary)] border border-[var(--border-color)] rounded-xl p-4 hover:shadow-lg transition-all group mt-1">
             
             <div className="flex items-center justify-between mb-3">
                 
-                <div className={`flex items-center gap-1 px-2 py-1 rounded-full border text-xs font-medium ${STATUS_STYLES[task.status]}`}>
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full border text-xs font-medium ${statusTask[task.status].style}`}>
                     <StatusIcon size={14} className={task.status === 'Progress' ? 'animate-spin' : ''} />
                     {task.status}
                 </div>
 
-                <div className={`flex items-center gap-1 px-2 py-1 rounded-full border text-xs font-medium ${PRIORITY_STYLES[task.priority]}`}>
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full border text-xs font-medium ${priorityTask[task.priority].style}`}>
                     <PriorityIcon size={14} />
                     {task.priority}
                 </div>
@@ -107,26 +84,44 @@ function AppItems({ task, onChange }: AppItemProps) {
       
             <div className="flex items-center gap-2 pt-3 border-t border-[var(--border-color)]">
         
-                <button 
+                <button disabled={loadingToggleStatus} onClick={() => onToggleStatus(task.id)}
                 className="flex-1 flex items-center justify-center gap-1 py-2 px-3 rounded-lg bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-primary)] transition-colors text-sm">
-                    
-                    {task.status === 'Completed' ? (
-                        <>
-                            <Circle size={16} />
-                            <span>Reopen</span>
-                        </>
+                    {loadingToggleStatus? (
+                        <Loader2 className='animate-spin' size={16}/>
                     ) : (
                         <>
-                            <CheckCircle2 size={16} />
-                            <span>Complete</span>
+                            {task.status === 'Completed' ? (
+                                <>
+                                    <Circle size={16} />
+                                    <span>Reopen</span>
+                                </>
+                            ) : (
+                                <>
+                                    { task.status == 'Pending'? (
+                                        <>
+                                            <ListStart size={16}/>
+                                            <span>Start</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <CheckCircle2 size={16} />
+                                            <span>Complete</span>
+                                        </>
+                                    )}
+                                </>
+                            )}
                         </>
                     )}
                 </button>
 
     
-                <button 
+                <button disabled={loadingEdit}
                 className="flex items-center justify-center p-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-blue-500/10 hover:text-blue-500 text-[var(--text-primary)] transition-colors">
-                    <Edit2 size={16} />
+                    {loadingEdit? (
+                        <Loader2 size={16}/>
+                    ): (
+                        <Edit2 size={16}/>
+                    )}
                 </button>
 
                 <button onClick={() => setShowConfirm(true)}
@@ -148,9 +143,13 @@ function AppItems({ task, onChange }: AppItemProps) {
                             className="flex-1 py-2 px-3 rounded-lg bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors text-sm">
                                 Cancel
                             </button>
-                            <button onClick={() => setShowConfirm(false)}
+                            <button disabled={loadingDelete} onClick={() => onDelete(task.id)}
                             className="flex-1 py-2 px-3 rounded-lg bg-red-500 text-white hover:bg-red-600 transition-colors text-sm">
-                                Delete
+                                {loadingDelete? (
+                                    <Loader2 size={16}/>
+                                ): (
+                                    <span>Delete</span>
+                                )}
                             </button>
                         </div>
                     </div>

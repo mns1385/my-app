@@ -8,10 +8,12 @@ export interface Task {
     creationDate: string;
 }
 
-export interface actions {
-    type: 'Edit' | 'Delete' | 'setStatus',
-    payLoad: string
-}
+export type actions =
+    | { type: 'addTask'; payload: Task }
+    | { type: 'onEdit'; payload: Task }
+    | { type: 'onDelete'; payload: string }
+    | { type: 'onToggleStatus'; payload: string }
+    | { type: 'setTasks'; payload: Task[] };
 
 const dataBase = import.meta.env.VITE_API_URL
 
