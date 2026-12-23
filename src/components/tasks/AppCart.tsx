@@ -37,7 +37,7 @@ function AppCart({tasks, status}: AppCartProps) {
     }, [tasks]);
     
     return (
-        <div className={`p-2 border border-[var(--border-secondary)] text-[var(--text-primary)] bg-[var(--bg-primary)] hover:shadow-lg shadow-[var(--shadow-color)] rounded-xl transition-all w-full`}>
+        <div className={`p-2 border border-[var(--border-color)] text-[var(--text-primary)] bg-[var(--bg-primary)] hover:shadow-lg shadow-[var(--shadow-color)] rounded-xl transition-all w-full`}>
             <div className="flex items-center justify-center w-full gap-2 mb-2">
                 <Icon/>
                 <h1 className="text-md font-bold">

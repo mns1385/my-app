@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { CheckCircle2, Clock, Circle, Loader2, Edit2, Trash2, Calendar, ListStart, AlertTriangle, AlertCircle, Info} from 'lucide-react';
 import type { Task } from '../../service/api';
+import AppForm from './AppForm';
 
 interface AppItemProps {
     task: Task;
@@ -26,6 +27,7 @@ const priorityTask = {
 
 function AppItems({ task, loadingToggleStatus, loadingEdit, loadingDelete, onEdit, onDelete, onToggleStatus }: AppItemProps) {
     const [showConfirm, setShowConfirm] = useState(false);
+    const [showForm, setShowForm] = useState(false);
     const StatusIcon = statusTask[task.status].icon;
     const PriorityIcon = priorityTask[task.priority].icon;
 
@@ -114,7 +116,7 @@ function AppItems({ task, loadingToggleStatus, loadingEdit, loadingDelete, onEdi
                 </button>
 
     
-                <button disabled={loadingEdit}
+                <button disabled={loadingEdit} onClick={() => setShowForm(true)}
                 className="flex items-center justify-center p-2 rounded-lg bg-[var(--bg-secondary)] hover:bg-blue-500/10 hover:text-blue-500 text-[var(--text-primary)] transition-colors">
                     <Edit2 size={16}/>
                 </button>
@@ -124,6 +126,10 @@ function AppItems({ task, loadingToggleStatus, loadingEdit, loadingDelete, onEdi
                     <Trash2 size={16} />
                 </button>
             </div>
+
+            {showForm && (
+                <AppForm item={task} onEdit={(id, task) => {onEdit(id, task); if (!loadingEdit) setShowForm(false)}} onClose={() => setShowForm(false)} loading={loadingEdit}/>
+            )}
 
             {showConfirm && (
                 <div className="absolute inset-0 bg-[var(--bg-primary)]/95 backdrop-blur-sm rounded-xl flex items-center justify-center p-4 z-10">

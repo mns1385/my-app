@@ -1,19 +1,25 @@
 import { LayoutDashboard, RefreshCw, PlusCircle, LoaderCircle } from 'lucide-react'
 import { useCallback, useEffect, useReducer, useState } from 'react';
-import {deleteTask, fetchTasks, updateTask} from '../service/api'
+import {addTask, deleteTask, fetchTasks, updateTask} from '../service/api'
 import type { Task, actions } from '../service/api';
 import AppCart from './tasks/AppCart';
 import AppFilter from './tasks/AppFilter';
 import AppItems from './tasks/AppItems';
+import AppAddTask from './tasks/AppAddTask';
 
 export default function AppTask() {
     const [tasks, pathTasks] = useReducer(reducerTasks, []);
+    
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [tasksFiltered, setTasksFiltered] = useState<Task[]>([]);
+    const [showFormAdd, setShowFormAdd] = useState(false);
+    
     const [loadingToggleStatus, setLoadingToggleStatus] = useState(false);
     const [loadingEdit, setLoadingEdit] = useState(false);
     const [loadingDelete, setLoadingDelete] = useState(false);
+    const [loadingAdd, setLoadingAdd] = useState(false)
+    
     const [notife, setNotife] = useState('');
 
     async function loadTask() {
@@ -85,6 +91,26 @@ export default function AppTask() {
         }
     }
 
+    async function handlerAddTask(task: Task) {
+        try {
+            setLoadingAdd(true)
+
+            const response = await addTask(task)
+            if (response) {
+                pathTasks({type: 'addTask', payload: response})
+                setNotife(`The new task with ID #${response.id} Added!`)
+            }
+        } catch (err: unknown) {
+            const message = err instanceof Error? err.message : 'Failed to add new task!';
+            setNotife(message)
+        } finally {
+            setLoadingAdd(false)
+            setTimeout(() => {
+                setNotife('')
+            }, 3000)
+        }
+    }
+
     async function handlerEditTask(id: string, task: Task) {
         try {
             setLoadingEdit(true)
@@ -92,7 +118,7 @@ export default function AppTask() {
             const response = await updateTask(id, task)
             if (response) {
                 pathTasks({type: 'onEdit', payload: task})
-                setNotife(`The task with ID ${task.id} is updated`)
+                setNotife(`The task with ID #${task.id} updated`)
             }
 
         } catch (err: unknown) {
@@ -113,12 +139,12 @@ export default function AppTask() {
 
             await deleteTask(id);
             pathTasks({type: 'onDelete', payload: id})
-            setNotife(`The task with ID ${id} is deleted`)
+            setNotife(`The task with ID #${id} deleted`)
         } catch (err: unknown) {
             const message = err instanceof Error? err.message : 'Failed to edit task!';
             setNotife(message)
         } finally {
-            setLoading(false)
+            setLoadingDelete(false)
             setTimeout(() => {
                 setNotife('')
             }, 3000)
@@ -137,7 +163,7 @@ export default function AppTask() {
 
                 if (response) {
                     pathTasks({type: 'onToggleStatus', payload: id})
-                    setNotife(`The task with ID ${id} is toggle status to ${nextStatus}`)
+                    setNotife(`The task with ID #${id} toggle status to ${nextStatus}`)
                 }
             }
         } catch (err: unknown) {
@@ -178,12 +204,17 @@ export default function AppTask() {
                     className='flex items-center justify-center p-2 bg-[var(--bg-tertiary)] rounded-md text-[var(--text-primary)] hover: transition-colors'>
                         <RefreshCw size={20} className={loading? 'animate-spin': ''}/>
                     </button>
-                    <button className='flex items-center justify-center gap-2 bg-red-500 text-white text-md py-2 px-3 rounded-md hover:bg-red-600 transition-colors'>
+                    <button onClick={() => setShowFormAdd(true)} 
+                    className='flex items-center justify-center gap-2 bg-red-500 text-white text-md py-2 px-3 rounded-md hover:bg-red-600 transition-colors'>
                         New
                         <span>
                             <PlusCircle size={20}/>
                         </span>
                     </button>
+
+                    {showFormAdd && (
+                        <AppAddTask loading={loadingAdd} onClose={() => setShowFormAdd(false)} onAdd={(task: Task) => {handlerAddTask(task); if (!loadingAdd) setShowFormAdd(false)}}/>
+                    )}
                 </div>
             </div>
 
@@ -209,17 +240,17 @@ export default function AppTask() {
 
             {/*List Tasks*/}
             {error == ''? (
-               <>
-                {tasksFiltered.map((task) => (
-                    <AppItems task={task}
-                    loadingToggleStatus={loadingToggleStatus}
-                    loadingEdit={loadingEdit}
-                    loadingDelete={loadingDelete}
-                    onToggleStatus={(id) => handlerToggleStatus(id)}
-                    onEdit={(id, task) => handlerEditTask(id, task)}
-                    onDelete={(id) => handlerDeleteTask(id)}/>
-                ))}
-               </>
+               <div className='grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-1'>
+                    {tasksFiltered.map((task) => (
+                        <AppItems task={task}
+                        loadingToggleStatus={loadingToggleStatus}
+                        loadingEdit={loadingEdit}
+                        loadingDelete={loadingDelete}
+                        onToggleStatus={(id) => handlerToggleStatus(id)}
+                        onEdit={(id, task) => handlerEditTask(id, task)}
+                        onDelete={(id) => handlerDeleteTask(id)}/>
+                    ))}
+               </div>
             ) : (
                 <p className="text-center text-gray-500 py-8">
                     {error}
