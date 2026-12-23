@@ -4,11 +4,14 @@ import './index.css';
 import App from './App.tsx';
 import './App.css';
 import ThemeProvider from './context/ThemeProvider.tsx'
+import { ToastProvider } from './components/AppNotife.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <ThemeProvider>
-      <App/>
-    </ThemeProvider>
+    <ToastProvider>
+      <ThemeProvider>
+        <App/>
+      </ThemeProvider>
+    </ToastProvider>
   </StrictMode>
 )

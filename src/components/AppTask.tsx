@@ -6,6 +6,7 @@ import AppCart from './tasks/AppCart';
 import AppFilter from './tasks/AppFilter';
 import AppItems from './tasks/AppItems';
 import AppAddTask from './tasks/AppAddTask';
+import { useToast } from './AppNotife';
 
 export default function AppTask() {
     const [tasks, pathTasks] = useReducer(reducerTasks, []);
@@ -20,7 +21,7 @@ export default function AppTask() {
     const [loadingDelete, setLoadingDelete] = useState(false);
     const [loadingAdd, setLoadingAdd] = useState(false)
     
-    const [notife, setNotife] = useState('');
+    const { showToast } = useToast();
 
     async function loadTask() {
         try {
@@ -98,16 +99,13 @@ export default function AppTask() {
             const response = await addTask(task)
             if (response) {
                 pathTasks({type: 'addTask', payload: response})
-                setNotife(`The new task with ID #${response.id} Added!`)
+                showToast(`The new task with ID #${response.id} Added!`, 'success')
             }
         } catch (err: unknown) {
             const message = err instanceof Error? err.message : 'Failed to add new task!';
-            setNotife(message)
+            showToast(message, 'error')
         } finally {
             setLoadingAdd(false)
-            setTimeout(() => {
-                setNotife('')
-            }, 3000)
         }
     }
 
@@ -118,18 +116,15 @@ export default function AppTask() {
             const response = await updateTask(id, task)
             if (response) {
                 pathTasks({type: 'onEdit', payload: task})
-                setNotife(`The task with ID #${task.id} updated`)
+                showToast(`The task with ID #${task.id} updated`, 'success')
             }
 
         } catch (err: unknown) {
             const message = err instanceof Error? err.message : 'Failed to edit task!';
-            setNotife(message)
+            showToast(message, 'success')
 
         } finally {
             setLoadingEdit(false)
-            setTimeout(() => {
-                setNotife('')
-            }, 3000);
         }
     }
 
@@ -139,15 +134,12 @@ export default function AppTask() {
 
             await deleteTask(id);
             pathTasks({type: 'onDelete', payload: id})
-            setNotife(`The task with ID #${id} deleted`)
+            showToast(`The task with ID #${id} deleted`, 'success')
         } catch (err: unknown) {
             const message = err instanceof Error? err.message : 'Failed to edit task!';
-            setNotife(message)
+            showToast(message, 'error')
         } finally {
             setLoadingDelete(false)
-            setTimeout(() => {
-                setNotife('')
-            }, 3000)
         }
     }
 
@@ -163,17 +155,14 @@ export default function AppTask() {
 
                 if (response) {
                     pathTasks({type: 'onToggleStatus', payload: id})
-                    setNotife(`The task with ID #${id} toggle status to ${nextStatus}`)
+                    showToast(`The task with ID #${id} toggle status to ${nextStatus}`, 'success')
                 }
             }
         } catch (err: unknown) {
             const message = err instanceof Error? err.message : 'Failed to edit task!';
-            setNotife(message)
+            showToast(message, 'error')
         } finally {
             setLoadingToggleStatus(false)
-            setTimeout(() => {
-                setNotife('')
-            }, 3000)
         }
     }
 
